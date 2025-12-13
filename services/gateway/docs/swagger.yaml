@@ -1,0 +1,146 @@
+basePath: /api
+definitions:
+  CreateOrderRequest:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/Item'
+        type: array
+    required:
+    - items
+    type: object
+  ErrorResponse:
+    properties:
+      error:
+        example: invalid request body
+        type: string
+    type: object
+  HealthResponse:
+    properties:
+      service:
+        example: gateway
+        type: string
+      status:
+        example: healthy
+        type: string
+    type: object
+  Item:
+    properties:
+      id:
+        example: item1
+        type: string
+      name:
+        example: Pizza
+        type: string
+      price:
+        example: 12.99
+        type: number
+      quantity:
+        example: 2
+        type: integer
+    type: object
+  Order:
+    properties:
+      created_at:
+        example: "2023-12-13T10:30:00Z"
+        type: string
+      customer_id:
+        example: customer123
+        type: string
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/Item'
+        type: array
+      status:
+        example: pending
+        type: string
+      total:
+        example: 25.98
+        type: number
+    type: object
+host: localhost:8080
+info:
+  contact:
+    email: support@swagger.io
+    name: API Support
+    url: http://www.swagger.io/support
+  description: A microservices-based order management system
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0.html
+  termsOfService: http://swagger.io/terms/
+  title: Orders Management System API
+  version: "1.0"
+paths:
+  /customers/{customerID}/orders:
+    post:
+      consumes:
+      - application/json
+      description: Create a new order for a customer
+      parameters:
+      - description: Customer ID
+        in: path
+        name: customerID
+        required: true
+        type: string
+        x-example: customer123
+      - description: Order details
+        in: body
+        name: order
+        required: true
+        schema:
+          $ref: '#/definitions/CreateOrderRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/Order'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Create a new order
+      tags:
+      - orders
+  /orders/{id}:
+    get:
+      consumes:
+      - application/json
+      description: Retrieve an order by its ID
+      parameters:
+      - description: Order ID
+        in: path
+        name: id
+        required: true
+        type: string
+        x-example: 123e4567-e89b-12d3-a456-426614174000
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/Order'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/ErrorResponse'
+      summary: Get an order by ID
+      tags:
+      - orders
+schemes:
+- http
+swagger: "2.0"

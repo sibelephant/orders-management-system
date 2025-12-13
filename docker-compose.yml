@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  gateway:
+    build:
+      context: .
+      dockerfile: ./services/gateway/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - ORDERS_URL=http://orders:8081
+      - PAYMENTS_URL=http://payments:8082
+      - STOCK_URL=http://stock:8083
+      - KITCHEN_URL=http://kitchen:8084
+    depends_on:
+      - orders
+      - payments
+      - stock
+      - kitchen
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  orders:
+    build:
+      context: .
+      dockerfile: ./services/orders/Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      - PORT=8081
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8081/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  payments:
+    build:
+      context: .
+      dockerfile: ./services/payments/Dockerfile
+    ports:
+      - "8082:8082"
+    environment:
+      - PORT=8082
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8082/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  stock:
+    build:
+      context: .
+      dockerfile: ./services/stock/Dockerfile
+    ports:
+      - "8083:8083"
+    environment:
+      - PORT=8083
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8083/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  kitchen:
+    build:
+      context: .
+      dockerfile: ./services/kitchen/Dockerfile
+    ports:
+      - "8084:8084"
+    environment:
+      - PORT=8084
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8084/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  default:
+    driver: bridge
